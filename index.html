@@ -47,6 +47,14 @@
   <div class="tiny" style="margin-top:10px">Демо-помощник работает прямо в приложении без платного API. Ответы справочные и ограничены встроенными темами; это не персональная инвестиционная рекомендация.</div>
 </div>
 
+
+<div class="heading">Рыночный радар · ULTIMATE</div>
+<div class="card">
+  <div class="muted" style="font-size:13px;margin-bottom:10px">Отслеживает изменение цены за последние 24 часа по доступным котировкам. Сильное движение — изменение на 5% и более.</div>
+  <div id="marketRadar"><div class="muted">Ожидаем обновления котировок…</div></div>
+  <div class="tiny" id="radarSummary" style="margin-top:10px">Радар обновляется вместе с ценами приложения.</div>
+</div>
+
 <div class="heading">Быстрый доступ</div><div class="grid"><div class="card action" onclick="show('portfolio')"><div class="action-icon">◫</div><strong>Мой портфель</strong><span>Записывай свои активы</span></div><div class="card action" onclick="show('calculator')"><div class="action-icon">▤</div><strong>Калькулятор</strong><span>Рассчитай стоимость монет</span></div><div class="card action" onclick="show('history')"><div class="action-icon">↻</div><strong>История операций</strong><span>Покупки и продажи</span></div><div class="card action" onclick="show('learn')"><div class="action-icon">✦</div><strong>Обучение</strong><span>Основы простым языком</span></div><div class="card action" onclick="show('premium')"><div class="action-icon">♛</div><strong>Premium</strong><span>Дополнительные функции</span></div></div><p class="notice">Курсы ориентировочные. Это информационный инструмент, не инвестиционная рекомендация.</p></section>
 <section id="portfolio" class="page"><h1>Мой портфель</h1><p class="sub">Добавляй активы или записывай покупки и продажи в истории.</p><div class="hero"><div class="small">ОБЩАЯ СТОИМОСТЬ</div><div class="big" id="portTotal">0 ₽</div><div class="small">По текущему курсу, если он доступен</div></div><div class="card" id="profitCard"><div class="tiny">РЕЗУЛЬТАТ ПО ПОРТФЕЛЮ</div><div class="big" id="profitValue">—</div><div class="tiny" id="profitCaption">Сравнение текущей оценки с расчётной стоимостью оставшихся монет по истории покупок.</div></div>
 <div class="heading">Аналитика MAX</div>
@@ -96,7 +104,7 @@ try{chartPoints=JSON.parse(localStorage.getItem('cp_chart_points')||'[]');if(!Ar
 function chooseChartRange(days){chartDays=days;drawChart()}
 function saveChartPoint(){if(!Object.keys(prices).length)return;const value=holdings.reduce((n,x)=>n+(prices[x.c]?.rub||0)*x.a,0);const now=Date.now();const last=chartPoints[chartPoints.length-1];if(!last||now-last.time>60000){chartPoints.push({time:now,value});chartPoints=chartPoints.slice(-2000);try{localStorage.setItem('cp_chart_points',JSON.stringify(chartPoints))}catch(e){}}}
 function drawChart(){const el=document.getElementById('portfolioChart');if(!el)return;const since=chartDays?Date.now()-chartDays*86400000:0;const data=chartPoints.filter(x=>x.time>=since);document.querySelectorAll('.chartRange').forEach((b,i)=>b.classList.toggle('selected',[7,30,90,0][i]===chartDays));if(data.length<2){el.innerHTML='<div class="muted" style="padding:20px 4px;text-align:center">Пока мало точек для графика. Он будет постепенно заполняться, пока ты пользуешься приложением.</div>';document.getElementById('chartInfo').textContent='Сохранено точек: '+data.length+'. Старые данные до установки графика не восстановить.';return}const w=600,h=170,p=12,vals=data.map(x=>x.value);let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){hi+=1;lo=Math.max(0,lo-1)}const pts=data.map((x,i)=>[p+i*(w-2*p)/(data.length-1),h-p-(x.value-lo)*(h-2*p)/(hi-lo)]);const line=pts.map(x=>x.join(',')).join(' ');el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="График стоимости портфеля"><line x1="${p}" y1="${p}" x2="${w-p}" y2="${p}" stroke="#30415d"/><line x1="${p}" y1="${h/2}" x2="${w-p}" y2="${h/2}" stroke="#30415d"/><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#30415d"/><polyline points="${line}" fill="none" stroke="#8ba7ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="4" fill="#42dfa1"/></svg><div style="display:flex;justify-content:space-between" class="tiny"><span>${money(lo)}</span><span>${money(hi)}</span></div>`;document.getElementById('chartInfo').textContent='Точек на графике: '+data.length+'. Данные собираются с момента установки этой версии.'}
-async function update(){try{let r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin%2Cethereum%2Csolana%2Cdogecoin%2Cripple%2Ccardano%2Cthe-open-network&vs_currencies=rub&include_24hr_change=true');if(!r.ok)throw 0;prices=await r.json();[['bitcoin','btc','btcC'],['ethereum','eth','ethC'],['solana','sol','solC']].forEach(([id,p,c])=>{document.getElementById(p).textContent=money(prices[id].rub);let v=prices[id].rub_24h_change,e=document.getElementById(c);e.textContent=(v>=0?'+':'')+v.toFixed(2)+'% за 24 ч';e.className='change '+(v<0?'negative':'')});document.getElementById('updated').textContent='Обновлено';drawWatch();draw();checkPriceAlerts()}catch(e){document.getElementById('updated').textContent='Курс недоступен'}}
+async function update(){try{let r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin%2Cethereum%2Csolana%2Cdogecoin%2Cripple%2Ccardano%2Cthe-open-network&vs_currencies=rub&include_24hr_change=true');if(!r.ok)throw 0;prices=await r.json();[['bitcoin','btc','btcC'],['ethereum','eth','ethC'],['solana','sol','solC']].forEach(([id,p,c])=>{document.getElementById(p).textContent=money(prices[id].rub);let v=prices[id].rub_24h_change,e=document.getElementById(c);e.textContent=(v>=0?'+':'')+v.toFixed(2)+'% за 24 ч';e.className='change '+(v<0?'negative':'')});document.getElementById('updated').textContent='Обновлено';drawWatch();drawRadar();draw();checkPriceAlerts()}catch(e){document.getElementById('updated').textContent='Курс недоступен'}}
 
 const alertNames={bitcoin:'BTC',ethereum:'ETH',solana:'SOL',dogecoin:'DOGE',ripple:'XRP',cardano:'ADA','the-open-network':'TON'};
 let priceAlerts=[];
@@ -172,6 +180,27 @@ function askPocket(question){
 function sendPocketQuestion(){
  const el=document.getElementById('pocketQuestion');
  if(el&&el.value.trim())askPocket(el.value.trim());
+}
+
+
+function drawRadar(){
+ const el=document.getElementById('marketRadar');if(!el)return;
+ const ids=['bitcoin','ethereum','solana','dogecoin','ripple','cardano','the-open-network'];
+ const names={bitcoin:'Bitcoin · BTC',ethereum:'Ethereum · ETH',solana:'Solana · SOL',dogecoin:'Dogecoin · DOGE',ripple:'XRP',cardano:'Cardano · ADA','the-open-network':'Toncoin · TON'};
+ const rows=ids.map(id=>({id,name:names[id],price:prices[id]?.rub,change:prices[id]?.rub_24h_change}))
+   .filter(x=>Number.isFinite(x.change))
+   .sort((a,b)=>Math.abs(b.change)-Math.abs(a.change));
+ if(!rows.length){el.innerHTML='<div class="muted">Пока нет данных. Попробуй обновить страницу чуть позже.</div>';return}
+ el.innerHTML=rows.map(x=>{
+  const up=x.change>=0, strong=Math.abs(x.change)>=5;
+  const color=up?'var(--green)':'var(--red)';
+  const status=strong?(up?'Сильный рост':'Сильное падение'):(up?'Рост':'Снижение');
+  return `<div class="watchRow"><div style="min-width:0"><b>${x.name}</b><div class="tiny">${strong?'⚠️ ':''}${status}</div></div><div style="text-align:right"><div class="watchPrice" style="color:${color}">${up?'+':''}${x.change.toFixed(2)}%</div><div class="tiny">${Number.isFinite(x.price)?money(x.price):'Цена недоступна'}</div></div></div>`;
+ }).join('');
+ const strongCount=rows.filter(x=>Math.abs(x.change)>=5).length;
+ document.getElementById('radarSummary').textContent=strongCount
+  ?'Сильное движение замечено у '+strongCount+' из '+rows.length+' монет. Это сигнал волатильности, а не прогноз.'
+  :'Сейчас среди доступных монет нет движения на 5% и более за 24 часа.';
 }
 
 function persist(){localStorage.setItem('cp_holdings',JSON.stringify(holdings));localStorage.setItem('cp_transactions',JSON.stringify(transactions))}
