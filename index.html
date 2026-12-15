@@ -11,6 +11,26 @@
 <select id="watchSelect" style="flex:1;min-width:145px"><option value="bitcoin">Bitcoin (BTC)</option><option value="ethereum">Ethereum (ETH)</option><option value="solana">Solana (SOL)</option><option value="dogecoin">Dogecoin (DOGE)</option><option value="ripple">XRP</option><option value="cardano">Cardano (ADA)</option><option value="the-open-network">Toncoin (TON)</option></select>
 <button class="btn" style="width:auto;margin:0" onclick="addWatch()">Добавить</button></div>
 <div id="watchList"><div class="muted">Добавь монеты, за которыми хочешь следить.</div></div><div class="tiny" id="watchNote">Избранное сохраняется в браузере этого устройства.</div></div>
+
+<div class="heading">Ценовые уведомления <span class="tiny">PRO</span></div>
+<div class="card">
+  <div class="muted" style="font-size:13px">Задай цену, при достижении которой CryptoPocket покажет уведомление. Проверка работает, пока сайт открыт.</div>
+  <label>Монета</label>
+  <select id="alertCoin">
+    <option value="bitcoin">Bitcoin (BTC)</option><option value="ethereum">Ethereum (ETH)</option>
+    <option value="solana">Solana (SOL)</option><option value="dogecoin">Dogecoin (DOGE)</option>
+    <option value="ripple">XRP</option><option value="cardano">Cardano (ADA)</option>
+    <option value="the-open-network">Toncoin (TON)</option>
+  </select>
+  <label>Условие</label>
+  <select id="alertDirection"><option value="above">Цена станет выше</option><option value="below">Цена станет ниже</option></select>
+  <label>Цена, ₽</label><input id="alertTarget" type="number" min="0" step="any" placeholder="Например, 5000000">
+  <button class="btn" onclick="addPriceAlert()">Добавить уведомление</button>
+  <button class="btn secondary" onclick="enablePriceNotifications()">Разрешить уведомления</button>
+  <div id="alertList" style="margin-top:12px"><div class="muted">Уведомлений пока нет.</div></div>
+  <div class="tiny" id="alertStatus" style="margin-top:9px">Уведомления показываются, пока CryptoPocket открыт в браузере.</div>
+</div>
+
 <div class="heading">Быстрый доступ</div><div class="grid"><div class="card action" onclick="show('portfolio')"><div class="action-icon">◫</div><strong>Мой портфель</strong><span>Записывай свои активы</span></div><div class="card action" onclick="show('calculator')"><div class="action-icon">▤</div><strong>Калькулятор</strong><span>Рассчитай стоимость монет</span></div><div class="card action" onclick="show('history')"><div class="action-icon">↻</div><strong>История операций</strong><span>Покупки и продажи</span></div><div class="card action" onclick="show('learn')"><div class="action-icon">✦</div><strong>Обучение</strong><span>Основы простым языком</span></div><div class="card action" onclick="show('premium')"><div class="action-icon">♛</div><strong>Premium</strong><span>Дополнительные функции</span></div></div><p class="notice">Курсы ориентировочные. Это информационный инструмент, не инвестиционная рекомендация.</p></section>
 <section id="portfolio" class="page"><h1>Мой портфель</h1><p class="sub">Добавляй активы или записывай покупки и продажи в истории.</p><div class="hero"><div class="small">ОБЩАЯ СТОИМОСТЬ</div><div class="big" id="portTotal">0 ₽</div><div class="small">По текущему курсу, если он доступен</div></div><div class="card" id="profitCard"><div class="tiny">РЕЗУЛЬТАТ ПО ПОРТФЕЛЮ</div><div class="big" id="profitValue">—</div><div class="tiny" id="profitCaption">Сравнение текущей оценки с расчётной стоимостью оставшихся монет по истории покупок.</div></div><div class="heading">График портфеля</div>
 <div class="card">
@@ -46,7 +66,52 @@ try{chartPoints=JSON.parse(localStorage.getItem('cp_chart_points')||'[]');if(!Ar
 function chooseChartRange(days){chartDays=days;drawChart()}
 function saveChartPoint(){if(!Object.keys(prices).length)return;const value=holdings.reduce((n,x)=>n+(prices[x.c]?.rub||0)*x.a,0);const now=Date.now();const last=chartPoints[chartPoints.length-1];if(!last||now-last.time>60000){chartPoints.push({time:now,value});chartPoints=chartPoints.slice(-2000);try{localStorage.setItem('cp_chart_points',JSON.stringify(chartPoints))}catch(e){}}}
 function drawChart(){const el=document.getElementById('portfolioChart');if(!el)return;const since=chartDays?Date.now()-chartDays*86400000:0;const data=chartPoints.filter(x=>x.time>=since);document.querySelectorAll('.chartRange').forEach((b,i)=>b.classList.toggle('selected',[7,30,90,0][i]===chartDays));if(data.length<2){el.innerHTML='<div class="muted" style="padding:20px 4px;text-align:center">Пока мало точек для графика. Он будет постепенно заполняться, пока ты пользуешься приложением.</div>';document.getElementById('chartInfo').textContent='Сохранено точек: '+data.length+'. Старые данные до установки графика не восстановить.';return}const w=600,h=170,p=12,vals=data.map(x=>x.value);let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){hi+=1;lo=Math.max(0,lo-1)}const pts=data.map((x,i)=>[p+i*(w-2*p)/(data.length-1),h-p-(x.value-lo)*(h-2*p)/(hi-lo)]);const line=pts.map(x=>x.join(',')).join(' ');el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="График стоимости портфеля"><line x1="${p}" y1="${p}" x2="${w-p}" y2="${p}" stroke="#30415d"/><line x1="${p}" y1="${h/2}" x2="${w-p}" y2="${h/2}" stroke="#30415d"/><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#30415d"/><polyline points="${line}" fill="none" stroke="#8ba7ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="4" fill="#42dfa1"/></svg><div style="display:flex;justify-content:space-between" class="tiny"><span>${money(lo)}</span><span>${money(hi)}</span></div>`;document.getElementById('chartInfo').textContent='Точек на графике: '+data.length+'. Данные собираются с момента установки этой версии.'}
-async function update(){try{let r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin%2Cethereum%2Csolana%2Cdogecoin%2Cripple%2Ccardano%2Cthe-open-network&vs_currencies=rub&include_24hr_change=true');if(!r.ok)throw 0;prices=await r.json();[['bitcoin','btc','btcC'],['ethereum','eth','ethC'],['solana','sol','solC']].forEach(([id,p,c])=>{document.getElementById(p).textContent=money(prices[id].rub);let v=prices[id].rub_24h_change,e=document.getElementById(c);e.textContent=(v>=0?'+':'')+v.toFixed(2)+'% за 24 ч';e.className='change '+(v<0?'negative':'')});document.getElementById('updated').textContent='Обновлено';drawWatch();draw()}catch(e){document.getElementById('updated').textContent='Курс недоступен'}}
+async function update(){try{let r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin%2Cethereum%2Csolana%2Cdogecoin%2Cripple%2Ccardano%2Cthe-open-network&vs_currencies=rub&include_24hr_change=true');if(!r.ok)throw 0;prices=await r.json();[['bitcoin','btc','btcC'],['ethereum','eth','ethC'],['solana','sol','solC']].forEach(([id,p,c])=>{document.getElementById(p).textContent=money(prices[id].rub);let v=prices[id].rub_24h_change,e=document.getElementById(c);e.textContent=(v>=0?'+':'')+v.toFixed(2)+'% за 24 ч';e.className='change '+(v<0?'negative':'')});document.getElementById('updated').textContent='Обновлено';drawWatch();draw();checkPriceAlerts()}catch(e){document.getElementById('updated').textContent='Курс недоступен'}}
+
+const alertNames={bitcoin:'BTC',ethereum:'ETH',solana:'SOL',dogecoin:'DOGE',ripple:'XRP',cardano:'ADA','the-open-network':'TON'};
+let priceAlerts=[];
+try{priceAlerts=JSON.parse(localStorage.getItem('cp_price_alerts')||'[]');if(!Array.isArray(priceAlerts))priceAlerts=[]}catch(e){priceAlerts=[]}
+function savePriceAlerts(){try{localStorage.setItem('cp_price_alerts',JSON.stringify(priceAlerts))}catch(e){}}
+function addPriceAlert(){
+ const coin=document.getElementById('alertCoin').value;
+ const direction=document.getElementById('alertDirection').value;
+ const target=Number(document.getElementById('alertTarget').value);
+ if(!(target>0)){document.getElementById('alertStatus').textContent='Введи цену больше нуля.';return}
+ priceAlerts.push({id:Date.now(),coin,direction,target,active:true});
+ savePriceAlerts();document.getElementById('alertTarget').value='';drawPriceAlerts();
+ document.getElementById('alertStatus').textContent='Уведомление сохранено на этом устройстве.';
+}
+function removePriceAlert(id){priceAlerts=priceAlerts.filter(a=>a.id!==id);savePriceAlerts();drawPriceAlerts()}
+function drawPriceAlerts(){
+ const el=document.getElementById('alertList');if(!el)return;
+ if(!priceAlerts.length){el.innerHTML='<div class="muted">Уведомлений пока нет.</div>';return}
+ el.innerHTML=priceAlerts.map(a=>`<div class="watchRow"><div><b>${alertNames[a.coin]||a.coin}</b><div class="tiny">${a.direction==='above'?'Выше':'Ниже'} ${money(a.target)} · ${a.active?'Ожидает':'Сработало'}</div></div><button class="watchRemove" onclick="removePriceAlert(${a.id})">Удалить</button></div>`).join('');
+}
+async function enablePriceNotifications(){
+ const status=document.getElementById('alertStatus');
+ if(!('Notification' in window)){status.textContent='Этот браузер не поддерживает системные уведомления.';return}
+ try{const permission=await Notification.requestPermission();status.textContent=permission==='granted'?'Уведомления разрешены.':'Разрешение не получено. Проверяй сообщения внутри приложения.'}
+ catch(e){status.textContent='Не удалось включить системные уведомления. Проверяй сообщения внутри приложения.'}
+}
+function checkPriceAlerts(){
+ if(!Object.keys(prices).length)return;
+ let changed=false;
+ priceAlerts.forEach(a=>{
+  if(!a.active)return;
+  const current=prices[a.coin]?.rub;if(!Number.isFinite(current))return;
+  const hit=a.direction==='above'?current>=a.target:current<=a.target;
+  if(hit){
+   a.active=false;changed=true;
+   const msg=(alertNames[a.coin]||a.coin)+': цена достигла '+money(current);
+   document.getElementById('alertStatus').textContent='Сработало уведомление: '+msg;
+   if('Notification' in window && Notification.permission==='granted'){try{new Notification('CryptoPocket · ценовое уведомление',{body:msg})}catch(e){}}
+   else {try{alert('CryptoPocket: '+msg)}catch(e){}}
+  }
+ });
+ if(changed)savePriceAlerts();
+ drawPriceAlerts();
+}
+
 function persist(){localStorage.setItem('cp_holdings',JSON.stringify(holdings));localStorage.setItem('cp_transactions',JSON.stringify(transactions))}
 function applyTx(t){let h=holdings.find(x=>x.c===t.c);if(!h){if(t.type==='sell')return false;h={c:t.c,a:0};holdings.push(h)}if(t.type==='sell'&&h.a<t.a)return false;h.a+=t.type==='buy'?t.a:-t.a;holdings=holdings.filter(x=>x.a>1e-12);return true}
 function addTx(){let type=document.getElementById('txType').value,c=document.getElementById('txCoin').value,a=Number(document.getElementById('txAmount').value),p=Number(document.getElementById('txPrice').value),date=document.getElementById('txDate').value;if(!(a>0)||!(p>0)||!date){document.getElementById('txMsg').textContent='Заполни количество, цену и дату.';return}let t={type,c,a,p,date,id:Date.now()};if(!applyTx(t)){document.getElementById('txMsg').textContent='Нельзя продать больше монет, чем есть в портфеле.';return}transactions.unshift(t);persist();document.getElementById('txAmount').value='';document.getElementById('txPrice').value='';document.getElementById('txMsg').textContent='Операция сохранена.';drawTx();draw()}
@@ -57,5 +122,5 @@ function drawTx(){let el=document.getElementById('txList');if(!transactions.leng
 function removeTx(id){let t=transactions.find(x=>x.id===id);if(!t)return;let reverse={...t,type:t.type==='buy'?'sell':'buy'};if(!applyTx(reverse)){alert('Нельзя удалить эту запись: после неё уже записаны продажи этих монет.');return}transactions=transactions.filter(x=>x.id!==id);persist();drawTx();draw()}
 function calc(){let a=Number(document.getElementById('calcAmount').value),p=Number(document.getElementById('calcPrice').value);document.getElementById('result').innerHTML=a>0&&p>0?'Примерная стоимость<b>'+money(a*p)+'</b>':'Проверь введённые значения.<b>— ₽</b>'}
 try{holdings=JSON.parse(localStorage.getItem('cp_holdings')||'[]');transactions=JSON.parse(localStorage.getItem('cp_transactions')||'[]')}catch(e){holdings=[];transactions=[]}
-document.getElementById('txDate').value=new Date().toISOString().slice(0,10);update();setInterval(update,120000);
+document.getElementById('txDate').value=new Date().toISOString().slice(0,10);drawPriceAlerts();update();setInterval(update,120000);
 </script></body></html>
