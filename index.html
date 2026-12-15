@@ -1,139 +1,32 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>CryptoPocket</title>
-  <style>
-    :root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--text:#eef4ff;--muted:#9aabc4;--accent:#61d6a5;--line:#263650;--red:#ff7d89}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-    .wrap{max-width:760px;margin:auto;padding:20px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
-    h1{font-size:27px;margin:0}h2{font-size:19px;margin:0 0 14px}.sub{color:var(--muted);font-size:13px;margin-top:4px}
-    .pill{background:#193b35;color:var(--accent);padding:7px 10px;border-radius:20px;font-size:12px}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0}
-    .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.coin{background:var(--panel2);padding:12px;border-radius:13px;min-width:0}
-    .coin b{display:block;font-size:14px}.price{font-size:17px;font-weight:700;margin-top:8px;overflow-wrap:anywhere}.muted{color:var(--muted);font-size:12px}
-    .row{display:flex;justify-content:space-between;align-items:center;gap:12px}.positive{color:var(--accent)}.negative{color:var(--red)}
-    label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
-    input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0d1727;color:var(--text);font:inherit}
-    button{border:0;border-radius:11px;padding:12px 15px;background:var(--accent);color:#082019;font-weight:700;font-size:14px;cursor:pointer}
-    button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-    .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formgrid .full{grid-column:1/-1}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);padding:12px;border-radius:12px}.stat strong{display:block;font-size:17px;margin-top:5px}
-    .item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}
-    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button{flex:1;min-width:100px}
-    .notice{font-size:12px;color:var(--muted);line-height:1.5}.status{font-size:12px;color:var(--muted);margin-top:10px}
-    @media(max-width:480px){.prices{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}}
-  </style>
-</head>
-<body>
-<div class="wrap">
-  <header class="top">
-    <div><h1>CryptoPocket</h1><div class="sub">Твой простой крипто-портфель</div></div>
-    <span class="pill">Бесплатно</span>
-  </header>
-
-  <section class="card">
-    <div class="row"><h2>Курсы криптовалют</h2><button class="secondary" id="refresh">Обновить</button></div>
-    <div class="prices" id="prices">
-      <div class="coin"><b>₿ Bitcoin</b><div class="price" id="btcPrice">Загрузка…</div><div class="muted">BTC / USD</div></div>
-      <div class="coin"><b>◆ Ethereum</b><div class="price" id="ethPrice">Загрузка…</div><div class="muted">ETH / USD</div></div>
-      <div class="coin"><b>◎ Solana</b><div class="price" id="solPrice">Загрузка…</div><div class="muted">SOL / USD</div></div>
-    </div>
-    <div class="status" id="priceStatus">Пытаемся получить актуальные цены. Если источник временно недоступен, можно ввести цену вручную в портфеле.</div>
-  </section>
-
-  <section class="card">
-    <h2>Мой портфель</h2>
-    <div class="stats">
-      <div class="stat"><span class="muted">Вложено</span><strong id="invested">$0.00</strong></div>
-      <div class="stat"><span class="muted">Сейчас стоит</span><strong id="current">$0.00</strong></div>
-      <div class="stat"><span class="muted">Прибыль / убыток</span><strong id="profit">$0.00</strong><span class="muted" id="percent">0.00%</span></div>
-    </div>
-    <div class="formgrid" style="margin-top:14px">
-      <div><label for="coin">Монета</label><select id="coin"><option value="BTC">Bitcoin (BTC)</option><option value="ETH">Ethereum (ETH)</option><option value="SOL">Solana (SOL)</option><option value="OTHER">Другая</option></select></div>
-      <div><label for="amount">Количество монет</label><input id="amount" type="number" min="0" step="any" placeholder="Например, 0.01"></div>
-      <div><label for="buyPrice">Цена покупки за 1 монету ($)</label><input id="buyPrice" type="number" min="0" step="any" placeholder="Например, 60000"></div>
-      <div><label for="nowPrice">Текущая цена ($)</label><input id="nowPrice" type="number" min="0" step="any" placeholder="Автоматически или вручную"></div>
-      <div class="full"><button id="add" style="width:100%">Добавить в портфель</button></div>
-    </div>
-    <div id="holdings" style="margin-top:12px"><div class="muted">Пока портфель пуст.</div></div>
-    <p class="notice">Данные портфеля сохраняются только в этом браузере на этом устройстве. Не вводи пароли, seed-фразы или данные криптокошелька.</p>
-  </section>
-
-  <section class="card">
-    <h2>Калькулятор сделки</h2>
-    <div class="formgrid">
-      <div><label for="calcBuy">Цена покупки ($)</label><input id="calcBuy" type="number" placeholder="100" step="any"></div>
-      <div><label for="calcSell">Цена продажи ($)</label><input id="calcSell" type="number" placeholder="120" step="any"></div>
-      <div><label for="calcAmount">Количество монет</label><input id="calcAmount" type="number" placeholder="1" step="any"></div>
-    </div>
-    <div class="row" style="margin-top:14px"><span class="muted">Результат</span><strong id="calcResult">Укажи значения выше</strong></div>
-  </section>
-
-  <section class="card">
-    <h2>Мини-обучение</h2>
-    <div class="item"><b>Что такое Bitcoin?</b><p class="notice">Bitcoin — цифровой актив, работающий в децентрализованной сети. Его цена может сильно меняться.</p></div>
-    <div class="item"><b>Что такое риск?</b><p class="notice">Стоимость криптовалют может как расти, так и падать. Не вкладывай деньги, потерю которых не можешь себе позволить.</p></div>
-    <div class="item"><b>Как защитить кошелёк?</b><p class="notice">Никому не сообщай seed-фразу и приватные ключи. Настоящая поддержка никогда не попросит их у тебя.</p></div>
-  </section>
-  <p class="notice">CryptoPocket — информационный инструмент и калькулятор, а не биржа, кошелёк для хранения средств или инвестиционная рекомендация. Цены могут задерживаться или быть недоступны.</p>
-</div>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#091120"><title>CryptoPocket</title>
+<style>
+:root{--bg:#091120;--card:#142139;--line:#293b58;--txt:#f4f7ff;--muted:#9aa9c0;--blue:#7898ff;--green:#42dfa1}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#1d3152,var(--bg) 60%);color:var(--txt);font:15px system-ui,sans-serif;padding-bottom:90px}.wrap{max-width:720px;margin:auto;padding:20px 16px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.brand{font-size:21px;font-weight:800}.logo{display:inline-grid;place-items:center;background:linear-gradient(135deg,#668fff,#a078ff);width:38px;height:38px;border-radius:13px;margin-right:8px}h1{font-size:28px;line-height:1.15;margin:0 0 8px}.sub,.muted{color:var(--muted)}.sub{margin:0 0 22px}.card{background:linear-gradient(145deg,#172640,#111c30);border:1px solid var(--line);border-radius:19px;padding:16px;margin-bottom:11px}.hero{background:linear-gradient(120deg,#294878,#44356e);padding:20px;border-radius:22px;margin-bottom:20px}.small{font-size:12px;color:#cad8f3}.big{font-size:31px;font-weight:800;margin:5px 0}.heading{font-weight:750;font-size:17px;margin:23px 0 12px}.coins{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.coin{padding:13px 10px}.coin b{display:block;margin-bottom:12px}.price{font-weight:750;white-space:nowrap}.change{font-size:11px;color:var(--green)}.negative{color:#ff8798}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.action{cursor:pointer;min-height:100px}.action strong{display:block}.action span{font-size:12px;color:var(--muted)}.page{display:none}.page.active{display:block}label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #354968;background:#0d182a;color:white;font:inherit}.btn{width:100%;padding:13px;border:0;border-radius:12px;margin-top:14px;background:linear-gradient(110deg,#678fff,#9476f5);color:white;font:inherit;font-weight:750}.result{padding:14px;background:#1b2c47;border-radius:12px;margin-top:13px}.result b{display:block;font-size:22px}.asset{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.asset:last-child{border:0}.tiny{font-size:11px;color:var(--muted)}.lesson h3{margin:0 0 5px;font-size:15px}.lesson p{margin:0;color:var(--muted);font-size:13px}.nav{position:fixed;bottom:0;left:0;right:0;background:#0b1525ee;border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.navin{max-width:720px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}.nav button{background:none;border:0;color:#91a0b7;padding:7px 2px;font:11px system-ui}.nav button strong{display:block;font-size:19px}.nav button.active{color:white;background:#263b60;border-radius:12px}.notice{text-align:center;color:#8291a8;font-size:11px;margin:18px 5px}@media(max-width:420px){.coins{gap:6px}.coin{padding:10px 7px;font-size:12px}.price{font-size:13px}.big{font-size:28px}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand"><span class="logo">₿</span>CryptoPocket</div><span class="tiny">● ТВОЙ КРИПТО-ПОМОЩНИК</span></header>
+<section id="home" class="page active"><h1>Твой криптомир<br>в одном месте</h1><p class="sub">Следи за рынком, считай и учись в своём темпе.</p><div class="hero"><div class="small">ТВОЙ ПОРТФЕЛЬ</div><div class="big" id="total">0 ₽</div><div class="small">Добавь активы во вкладке «Портфель»</div></div>
+<div class="heading">Курс криптовалют <span class="tiny" id="updated">Загрузка…</span></div><div class="coins">
+<div class="card coin"><b>₿ BTC</b><div class="price" id="btc">—</div><div class="change" id="btcC">Bitcoin</div></div>
+<div class="card coin"><b>◆ ETH</b><div class="price" id="eth">—</div><div class="change" id="ethC">Ethereum</div></div>
+<div class="card coin"><b>◎ SOL</b><div class="price" id="sol">—</div><div class="change" id="solC">Solana</div></div></div>
+<div class="heading">Быстрый доступ</div><div class="grid"><div class="card action" onclick="show('portfolio')">◫<strong>Мой портфель</strong><span>Записывай свои активы</span></div><div class="card action" onclick="show('learn')">✦<strong>Обучение</strong><span>Основы простым языком</span></div></div><p class="notice">Курсы ориентировочные. Это информационный инструмент, не инвестиционная рекомендация.</p></section>
+<section id="portfolio" class="page"><h1>Мой портфель</h1><p class="sub">Записывай количество монет и смотри примерную стоимость.</p><div class="hero"><div class="small">ОБЩАЯ СТОИМОСТЬ</div><div class="big" id="portTotal">0 ₽</div><div class="small">По текущему курсу, если он доступен</div></div><div class="heading">Добавить актив</div><div class="card"><label>Криптовалюта</label><select id="coin"><option value="bitcoin">Bitcoin (BTC)</option><option value="ethereum">Ethereum (ETH)</option><option value="solana">Solana (SOL)</option></select><label>Количество монет</label><input id="amount" type="number" min="0" step="any" placeholder="Например, 0.015"><button class="btn" onclick="add()">Добавить в портфель</button><p class="tiny" id="msg">Данные хранятся только в этом браузере.</p></div><div class="heading">Твои активы</div><div class="card" id="assets"><div class="muted">Пока пусто — добавь первую монету.</div></div></section>
+<section id="calculator" class="page"><h1>Калькулятор</h1><p class="sub">Посчитай примерную стоимость по выбранной цене.</p><div class="card"><label>Монета</label><select id="calcCoin"><option>BTC</option><option>ETH</option><option>SOL</option></select><label>Количество монет</label><input id="calcAmount" type="number" placeholder="Например, 0.01"><label>Цена одной монеты, ₽</label><input id="calcPrice" type="number" placeholder="Введи цену"><button class="btn" onclick="calc()">Рассчитать</button><div class="result" id="result">Итог появится здесь.<b>— ₽</b></div></div><div class="card muted">Стоимость = количество монет × цена одной монеты. Комиссии не учитываются.</div></section>
+<section id="learn" class="page"><h1>Мини-обучение</h1><p class="sub">Короткие уроки без сложных терминов.</p>
+<div class="card lesson"><div class="tiny">УРОК 01</div><h3>Что такое криптовалюта?</h3><p>Цифровой актив, записи о котором хранятся в специальной сети. У него нет привычных бумажных монет.</p></div>
+<div class="card lesson"><div class="tiny">УРОК 02</div><h3>Что такое блокчейн?</h3><p>Общая цифровая книга записей. Её копии хранятся у многих участников сети, а записи объединяются в блоки.</p></div>
+<div class="card lesson"><div class="tiny">УРОК 03</div><h3>Почему цена меняется?</h3><p>Влияют спрос и предложение, новости и ожидания людей. Рост в прошлом не гарантирует рост в будущем.</p></div>
+<div class="card lesson"><div class="tiny">УРОК 04</div><h3>Как защитить доступ?</h3><p>Никому не сообщай секретную фразу восстановления и приватные ключи. Остерегайся обещаний гарантированного дохода.</p></div>
+<div class="card lesson"><div class="tiny">УРОК 05</div><h3>Что такое волатильность?</h3><p>Сила колебаний цены. Криптовалюты могут быстро дорожать и дешеветь.</p></div></section>
+<section id="premium" class="page"><h1>CryptoPocket Premium</h1><p class="sub">Дополнительные возможности — в планах.</p><div class="card" style="background:linear-gradient(135deg,#302957,#17243d)"><div style="font-size:27px">✦</div><h2>Больше ясности в твоих финансах</h2><p class="muted">В будущей версии могут появиться расширенная аналитика, история операций, заметки и дополнительные уроки.</p><button class="btn" onclick="alert('Премиум пока в разработке. Оплата не принимается.')">Скоро будет доступно</button></div><div class="card muted">Премиум пока не подключён. Здесь нет оплаты и сбора банковских данных. Никогда не отправляй пароли, seed-фразы или приватные ключи.</div></section>
+</div><nav class="nav"><div class="navin"><button class="active" data-id="home" onclick="show('home')"><strong>⌂</strong>Главная</button><button data-id="portfolio" onclick="show('portfolio')"><strong>◫</strong>Портфель</button><button data-id="learn" onclick="show('learn')"><strong>✦</strong>Обучение</button><button data-id="premium" onclick="show('premium')"><strong>♛</strong>Premium</button></div></nav>
 <script>
-const ids={BTC:'bitcoin',ETH:'ethereum',SOL:'solana'};
-let livePrices={};
-let holdings=JSON.parse(localStorage.getItem('cp_holdings')||'[]');
-const fmt=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const safeNum=id=>Math.max(0,Number(document.getElementById(id).value)||0);
-async function loadPrices(){
- const status=document.getElementById('priceStatus');
- status.textContent='Обновляем цены…';
- try{
-  const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd');
-  if(!r.ok) throw new Error('Источник временно недоступен');
-  const d=await r.json();
-  livePrices={BTC:d.bitcoin?.usd,ETH:d.ethereum?.usd,SOL:d.solana?.usd};
-  document.getElementById('btcPrice').textContent=livePrices.BTC?fmt(livePrices.BTC):'Нет данных';
-  document.getElementById('ethPrice').textContent=livePrices.ETH?fmt(livePrices.ETH):'Нет данных';
-  document.getElementById('solPrice').textContent=livePrices.SOL?fmt(livePrices.SOL):'Нет данных';
-  status.textContent='Цены получены из CoinGecko. Данные могут обновляться с задержкой.';
-  render();
- }catch(e){
-  status.textContent='Не удалось загрузить автоматические цены. Возможно, источник ограничил запросы или нет интернета. Введи текущую цену вручную.';
-  ['btcPrice','ethPrice','solPrice'].forEach(id=>{if(document.getElementById(id).textContent==='Загрузка…')document.getElementById(id).textContent='Недоступно'});
- }
-}
-function render(){
- let invested=0,current=0;
- const root=document.getElementById('holdings');
- if(!holdings.length)root.innerHTML='<div class="muted">Пока портфель пуст.</div>';
- else root.innerHTML=holdings.map((h,i)=>{
-  const now=h.manualNow>0?h.manualNow:(livePrices[h.coin]||h.buy);
-  const cost=h.amount*h.buy,val=h.amount*now,p=val-cost;invested+=cost;current+=val;
-  return `<div class="item"><div class="row"><b>${h.coin} · ${h.amount}</b><button class="secondary" data-remove="${i}">Удалить</button></div><div class="row muted"><span>Покупка ${fmt(h.buy)} · Сейчас ${fmt(now)}</span><strong class="${p>=0?'positive':'negative'}">${p>=0?'+':''}${fmt(p)}</strong></div></div>`;
- }).join('');
- const p=current-invested, pct=invested?p/invested*100:0;
- document.getElementById('invested').textContent=fmt(invested);
- document.getElementById('current').textContent=fmt(current);
- document.getElementById('profit').textContent=(p>=0?'+':'')+fmt(p);
- document.getElementById('profit').className=p>=0?'positive':'negative';
- document.getElementById('percent').textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';
- localStorage.setItem('cp_holdings',JSON.stringify(holdings));
- root.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{holdings.splice(Number(b.dataset.remove),1);render()});
-}
-document.getElementById('coin').addEventListener('change',e=>{const p=livePrices[e.target.value];if(p)document.getElementById('nowPrice').value=p});
-document.getElementById('add').onclick=()=>{
- const coin=document.getElementById('coin').value,amount=safeNum('amount'),buy=safeNum('buyPrice'),manualNow=safeNum('nowPrice');
- if(!amount||!buy){alert('Укажи количество монет и цену покупки.');return}
- holdings.push({coin,amount,buy,manualNow});['amount','buyPrice','nowPrice'].forEach(id=>document.getElementById(id).value='');render();
-};
-document.getElementById('refresh').onclick=loadPrices;
-['calcBuy','calcSell','calcAmount'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{
- const b=safeNum('calcBuy'),s=safeNum('calcSell'),a=safeNum('calcAmount');
- document.getElementById('calcResult').textContent=b&&s&&a?`${s>=b?'+':''}${fmt((s-b)*a)} (${((s-b)/b*100).toFixed(2)}%)`:'Укажи значения выше';
-}));
-render();loadPrices();
-</script>
-</body>
-</html>
+const names={bitcoin:'BTC',ethereum:'ETH',solana:'SOL'};let prices={},holdings=[];const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2}).format(n);
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.id===id));window.scrollTo(0,0);if(id==='portfolio')draw()}
+async function update(){try{let r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin%2Cethereum%2Csolana&vs_currencies=rub&include_24hr_change=true');if(!r.ok)throw 0;prices=await r.json();[['bitcoin','btc','btcC'],['ethereum','eth','ethC'],['solana','sol','solC']].forEach(([id,p,c])=>{document.getElementById(p).textContent=money(prices[id].rub);let v=prices[id].rub_24h_change;let e=document.getElementById(c);e.textContent=(v>=0?'+':'')+v.toFixed(2)+'% за 24 ч';e.className='change '+(v<0?'negative':'')});document.getElementById('updated').textContent='Обновлено';draw()}catch(e){document.getElementById('updated').textContent='Курс недоступен'}}
+function add(){let c=document.getElementById('coin').value,a=Number(document.getElementById('amount').value);if(!(a>0)){document.getElementById('msg').textContent='Введи количество больше нуля.';return}let old=holdings.find(x=>x.c===c);if(old)old.a+=a;else holdings.push({c,a});localStorage.setItem('cp_holdings',JSON.stringify(holdings));document.getElementById('amount').value='';document.getElementById('msg').textContent='Актив добавлен.';draw()}
+function draw(){let sum=0;let html='';holdings.forEach((x,i)=>{let v=prices[x.c]?.rub*x.a;if(Number.isFinite(v))sum+=v;html+=`<div class="asset"><div><b>${names[x.c]}</b><div class="tiny">${x.a} монет</div></div><div style="text-align:right">${Number.isFinite(v)?money(v):'Нет курса'}<br><button onclick="del(${i})" style="border:0;background:none;color:#ff8997">Удалить</button></div></div>`});document.getElementById('assets').innerHTML=html||'<div class="muted">Пока пусто — добавь первую монету.</div>';document.getElementById('portTotal').textContent=money(sum);document.getElementById('total').textContent=money(sum)}
+function del(i){holdings.splice(i,1);localStorage.setItem('cp_holdings',JSON.stringify(holdings));draw()}
+function calc(){let a=Number(document.getElementById('calcAmount').value),p=Number(document.getElementById('calcPrice').value);document.getElementById('result').innerHTML=a>0&&p>0?'Примерная стоимость<b>'+money(a*p)+'</b>':'Проверь введённые значения.<b>— ₽</b>'}
+try{holdings=JSON.parse(localStorage.getItem('cp_holdings')||'[]')}catch(e){holdings=[]}update();setInterval(update,120000);
+</script></body></html>
