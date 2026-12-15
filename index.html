@@ -31,6 +31,22 @@
   <div class="tiny" id="alertStatus" style="margin-top:9px">Уведомления показываются, пока CryptoPocket открыт в браузере.</div>
 </div>
 
+
+<div class="heading">CryptoPocket AI · помощник</div>
+<div class="card">
+  <div class="muted" style="font-size:13px;margin-bottom:12px">Задай вопрос о криптовалютах или своём портфеле. Помощник объясняет простыми словами и не даёт обещаний доходности.</div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">
+    <button class="chartRange" onclick="askPocket('Что происходит с моим портфелем?')">Мой портфель</button>
+    <button class="chartRange" onclick="askPocket('Объясни, что такое волатильность.')">Волатильность</button>
+    <button class="chartRange" onclick="askPocket('Как работает диверсификация?')">Диверсификация</button>
+  </div>
+  <label for="pocketQuestion">Твой вопрос</label>
+  <textarea id="pocketQuestion" rows="3" placeholder="Например: что такое рыночная капитализация?"></textarea>
+  <button class="btn" onclick="sendPocketQuestion()">Спросить помощника</button>
+  <div id="pocketAnswer" class="result" style="margin-top:14px;white-space:pre-wrap;line-height:1.55">Привет! Я CryptoPocket AI. Выбери тему или напиши вопрос.</div>
+  <div class="tiny" style="margin-top:10px">Демо-помощник работает прямо в приложении без платного API. Ответы справочные и ограничены встроенными темами; это не персональная инвестиционная рекомендация.</div>
+</div>
+
 <div class="heading">Быстрый доступ</div><div class="grid"><div class="card action" onclick="show('portfolio')"><div class="action-icon">◫</div><strong>Мой портфель</strong><span>Записывай свои активы</span></div><div class="card action" onclick="show('calculator')"><div class="action-icon">▤</div><strong>Калькулятор</strong><span>Рассчитай стоимость монет</span></div><div class="card action" onclick="show('history')"><div class="action-icon">↻</div><strong>История операций</strong><span>Покупки и продажи</span></div><div class="card action" onclick="show('learn')"><div class="action-icon">✦</div><strong>Обучение</strong><span>Основы простым языком</span></div><div class="card action" onclick="show('premium')"><div class="action-icon">♛</div><strong>Premium</strong><span>Дополнительные функции</span></div></div><p class="notice">Курсы ориентировочные. Это информационный инструмент, не инвестиционная рекомендация.</p></section>
 <section id="portfolio" class="page"><h1>Мой портфель</h1><p class="sub">Добавляй активы или записывай покупки и продажи в истории.</p><div class="hero"><div class="small">ОБЩАЯ СТОИМОСТЬ</div><div class="big" id="portTotal">0 ₽</div><div class="small">По текущему курсу, если он доступен</div></div><div class="card" id="profitCard"><div class="tiny">РЕЗУЛЬТАТ ПО ПОРТФЕЛЮ</div><div class="big" id="profitValue">—</div><div class="tiny" id="profitCaption">Сравнение текущей оценки с расчётной стоимостью оставшихся монет по истории покупок.</div></div>
 <div class="heading">Аналитика MAX</div>
@@ -124,6 +140,38 @@ function checkPriceAlerts(){
  });
  if(changed)savePriceAlerts();
  drawPriceAlerts();
+}
+
+
+function askPocket(question){
+ const q=String(question||'').toLowerCase();
+ const out=document.getElementById('pocketAnswer');if(!out)return;
+ let answer='';
+ if(q.includes('портфел')||q.includes('актив')) {
+   let value=0,invested=0,missing=false;
+   (holdings||[]).forEach(h=>{const p=prices[h.c]?.rub;if(Number.isFinite(p)){value+=Number(h.a||0)*p}else if(Number(h.a||0)>0)missing=true});
+   try{invested=Number(costBasis()||0)}catch(e){}
+   answer='Твой портфель — краткий обзор:\nТекущая оценка: '+(value?money(value):'пока нет данных о ценах')+'\nУчтённая себестоимость: '+(invested?money(invested):'нет данных')+'\n'+(missing?'Для части монет сейчас нет доступной цены.\n':'')+'Это оценка по последним доступным котировкам, а не сумма, полученная при продаже. Обнови цены и проверь свои записи.';
+ } else if(q.includes('волатиль')) {
+   answer='Волатильность — это сила и скорость колебаний цены. Высокая волатильность означает, что цена может заметно меняться за короткое время как вверх, так и вниз. Поэтому полезно учитывать риск потерь и не путать прошлый рост с гарантией будущего роста.';
+ } else if(q.includes('диверсифика')) {
+   answer='Диверсификация — распределение средств между разными активами, чтобы не зависеть только от одного. Она не устраняет риск: разные криптоактивы могут падать одновременно. Важно понимать каждый актив и не вкладывать деньги, потерю которых ты не можешь позволить.';
+ } else if(q.includes('блокчейн')) {
+   answer='Блокчейн — это общий цифровой журнал записей, который хранится у множества участников сети. Новые записи объединяются в блоки и связываются с предыдущими. Правила проверки зависят от конкретной сети.';
+ } else if(q.includes('капитализац')) {
+   answer='Рыночная капитализация обычно рассчитывается как цена одной монеты, умноженная на количество монет в обращении. Это показатель размера рынка актива, но не гарантия его надёжности или будущего роста.';
+ } else if(q.includes('стейбл')) {
+   answer='Стейблкоин — криптоактив, который стремится удерживать цену около выбранного ориентира, например доллара. Привязка не гарантирует стабильность: возможны потеря привязки, риски резервов, эмитента и платформы.';
+ } else if(q.includes('кошел')) {
+   answer='Криптокошелёк управляет ключами, которые позволяют распоряжаться криптоактивами. Потеря seed-фразы или передача её другим может привести к потере доступа. Никогда не вводи секретную фразу на неизвестных сайтах и не отправляй её никому.';
+ } else {
+   answer='Я пока отвечаю на встроенные обучающие темы: портфель, волатильность, диверсификация, блокчейн, капитализация, стейблкоины и безопасность кошелька. Попробуй задать вопрос по одной из этих тем.';
+ }
+ out.textContent=answer;
+}
+function sendPocketQuestion(){
+ const el=document.getElementById('pocketQuestion');
+ if(el&&el.value.trim())askPocket(el.value.trim());
 }
 
 function persist(){localStorage.setItem('cp_holdings',JSON.stringify(holdings));localStorage.setItem('cp_transactions',JSON.stringify(transactions))}
