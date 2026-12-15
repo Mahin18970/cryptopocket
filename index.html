@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="CryptoPocket — простой учёт криптопортфеля и калькулятор прибыли.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>CryptoPocket</title>
+  <style>
+    :root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--text:#f4f7fb;--muted:#9aabc2;--line:#26364d;--green:#32d49a;--red:#ff7185;--blue:#77a9ff;--gold:#ffc96b}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#101c30 0,#0b1220 340px);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    .app{max-width:620px;margin:auto;padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:center;padding:20px 2px 18px}
+    .brand{font-weight:850;font-size:21px;letter-spacing:-.6px}.brand span{color:var(--green)} .tag{font-size:11px;color:var(--green);background:#123a34;padding:5px 8px;border-radius:20px}
+    .eyebrow{font-size:12px;color:var(--muted);margin:8px 0 5px}.balance{font-size:34px;font-weight:800;letter-spacing:-1.3px}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+    .panel{background:rgba(19,30,48,.94);border:1px solid var(--line);border-radius:20px;padding:17px;margin:15px 0;box-shadow:0 12px 30px #0002}
+    .summary{background:linear-gradient(135deg,#173b3b,#172c42 65%,#1b2c47);border-color:#28534f}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.stat{background:#ffffff0b;border-radius:13px;padding:11px}.stat small{display:block;color:#b8c8d8;font-size:11px}.stat strong{display:block;font-size:17px;margin-top:4px}
+    .positive{color:var(--green)}.negative{color:var(--red)}.muted{color:var(--muted)}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}.section-head h2{font-size:17px;margin:0}
+    button{border:0;font:inherit;cursor:pointer}.primary{background:var(--green);color:#08251d;font-weight:800;border-radius:13px;padding:12px 15px}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 13px}.tiny{font-size:12px;padding:8px 10px}
+    .asset{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.asset:last-child{border:0;padding-bottom:0}
+    .coin{width:42px;height:42px;border-radius:14px;background:#243753;display:grid;place-items:center;font-weight:850;color:#dce9ff}
+    .asset-main{flex:1;min-width:0}.asset-name{font-weight:750}.asset-meta{font-size:12px;color:var(--muted);margin-top:3px}.asset-value{text-align:right;font-weight:750}.asset-profit{font-size:12px;margin-top:3px}
+    .empty{text-align:center;padding:24px 12px;color:var(--muted);line-height:1.55}.empty b{display:block;color:var(--text);margin-bottom:5px}
+    .field{display:block;margin:12px 0}.field span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.field input,.field select{width:100%;padding:13px 12px;background:#0d1727;border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;outline:none}.field input:focus{border-color:var(--green)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.result{background:#0d1727;border:1px solid var(--line);padding:14px;border-radius:14px;margin-top:12px}.result strong{font-size:22px;display:block;margin-top:4px}
+    .tabs{position:fixed;bottom:0;left:0;right:0;background:#0b1220ed;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:9px 10px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}.tabrow{width:min(620px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tab{background:transparent;color:var(--muted);padding:7px 3px;border-radius:12px;font-size:11px}.tab .ico{display:block;font-size:19px;margin-bottom:3px}.tab.active{color:var(--green);background:#16352f}
+    .page{display:none}.page.active{display:block}.lesson{padding:14px 0;border-bottom:1px solid var(--line)}.lesson:last-child{border:0}.lesson b{display:block;margin-bottom:4px}.lesson p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+    .premium{background:linear-gradient(145deg,#352b20,#1b2638);border-color:#6a5739}.premium .crown{font-size:28px}.premium h2{margin:6px 0}.premium ul{padding-left:19px;color:#d2dbea;font-size:13px;line-height:1.9}
+    .notice{font-size:11px;color:var(--muted);line-height:1.5;margin:18px 2px}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#e8fff6;color:#08251d;padding:11px 16px;border-radius:30px;font-weight:700;font-size:13px;display:none;z-index:10;white-space:nowrap}
+    .hidden{display:none!important}
+    @media(min-width:600px){.app{padding-top:16px}.tabs{bottom:14px;border:1px solid var(--line);border-radius:18px;left:50%;right:auto;transform:translateX(-50%);width:min(590px,calc(100% - 24px));padding-bottom:9px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand">₿ <span>Crypto</span>Pocket</div><div class="tag">BETA · 0 ₽</div></header>
+
+  <main>
+    <section id="portfolio" class="page active">
+      <div class="eyebrow">ОБЩАЯ СТОИМОСТЬ ПОРТФЕЛЯ</div>
+      <div class="balance" id="totalValue">0,00 $</div>
+      <div class="sub">Ручной учёт · данные хранятся на этом устройстве</div>
+      <div class="panel summary">
+        <div class="eyebrow">РЕЗУЛЬТАТ ПО ПОРТФЕЛЮ</div>
+        <div style="font-size:25px;font-weight:800" id="totalProfit">0,00 $</div>
+        <div class="sub" id="totalPercent">Добавьте первую покупку, чтобы увидеть результат</div>
+        <div class="stats">
+          <div class="stat"><small>Всего вложено</small><strong id="invested">0,00 $</strong></div>
+          <div class="stat"><small>Активов</small><strong id="assetCount">0</strong></div>
+        </div>
+      </div>
+      <div class="section-head"><h2>Мои активы</h2><button class="primary tiny" onclick="openAdd()">＋ Добавить</button></div>
+      <div class="panel" id="assetList"><div class="empty"><b>Портфель пока пуст</b>Добавьте криптовалюту и укажите цену покупки и текущую цену.</div></div>
+      <div class="notice">Важно: приложение не подключается к биржам и кошелькам, не хранит криптовалюту и не совершает сделки. Все цены вводятся вручную. Это инструмент учёта, а не инвестиционная рекомендация.</div>
+    </section>
+
+    <section id="calculator" class="page">
+      <div class="section-head"><h2>Калькулятор сделки</h2></div>
+      <div class="panel">
+        <p class="muted" style="font-size:13px;margin-top:0">Посчитайте возможный результат, если продать актив по выбранной цене.</p>
+        <label class="field"><span>Количество монет</span><input id="calcQty" type="number" min="0" step="any" placeholder="Например, 0.05" oninput="calculate()"></label>
+        <div class="grid2">
+          <label class="field"><span>Цена покупки, $</span><input id="calcBuy" type="number" min="0" step="any" placeholder="60000" oninput="calculate()"></label>
+          <label class="field"><span>Цена продажи, $</span><input id="calcSell" type="number" min="0" step="any" placeholder="70000" oninput="calculate()"></label>
+        </div>
+        <label class="field"><span>Комиссия сделки, %</span><input id="calcFee" type="number" min="0" step="any" value="0.1" oninput="calculate()"></label>
+        <div class="result"><span class="muted" style="font-size:12px">Прибыль / убыток после комиссии</span><strong id="calcResult">—</strong><span id="calcPercent" class="muted" style="font-size:12px">Заполните поля выше</span></div>
+      </div>
+      <div class="notice">Расчёт ориентировочный: не учитывает налоги, проскальзывание и возможные дополнительные комиссии.</div>
+    </section>
+
+    <section id="learn" class="page">
+      <div class="section-head"><h2>Крипто-азбука</h2></div>
+      <div class="panel">
+        <div class="lesson"><b>₿ Что такое Bitcoin?</b><p>Bitcoin — цифровой актив, работающий в децентрализованной сети. Переводы записываются в общедоступный реестр — блокчейн.</p></div>
+        <div class="lesson"><b>◇ Что такое Ethereum?</b><p>Ethereum — блокчейн-платформа, на которой работают приложения и смарт-контракты. ETH используется в её экосистеме.</p></div>
+        <div class="lesson"><b>🔐 Что такое кошелёк?</b><p>Криптокошелёк управляет ключами, которые дают доступ к активам. Секретную фразу восстановления нельзя никому передавать.</p></div>
+        <div class="lesson"><b>📉 Что такое волатильность?</b><p>Это степень изменения цены. Криптоактивы могут резко дорожать и дешеветь, поэтому можно потерять часть или весь вложенный капитал.</p></div>
+        <div class="lesson"><b>🧾 Что такое комиссия?</b><p>Комиссия — плата за операцию в сети или на торговой платформе. Её размер зависит от сети, нагрузки и условий сервиса.</p></div>
+      </div>
+    </section>
+
+    <section id="premium" class="page">
+      <div class="section-head"><h2>CryptoPocket Plus</h2></div>
+      <div class="panel premium">
+        <div class="crown">♛</div><h2>Больше контроля над портфелем</h2>
+        <p class="muted" style="font-size:13px">Премиум-функции — следующий этап развития продукта.</p>
+        <ul><li>Несколько портфелей и отдельные стратегии</li><li>Расширенная статистика по активам</li><li>Цели прибыли и напоминания</li><li>Экспорт истории в CSV</li></ul>
+        <button class="primary" style="width:100%" onclick="toast('Платёжная система появится после проверки спроса')">Скоро — оформить Plus</button>
+      </div>
+      <div class="panel">
+        <b>Почему Plus пока бесплатен?</b>
+        <p class="muted" style="font-size:13px;line-height:1.55;margin-bottom:0">Сначала проверим, какие функции действительно нужны пользователям. В этой версии нет платежей и подписок — мы не будем брать деньги за неготовую услугу.</p>
+      </div>
+    </section>
+
+    <section id="add" class="page">
+      <div class="section-head"><h2>Добавить актив</h2><button class="secondary tiny" onclick="showPage('portfolio')">Отмена</button></div>
+      <div class="panel">
+        <label class="field"><span>Название актива</span><input id="assetName" maxlength="24" placeholder="Bitcoin"></label>
+        <label class="field"><span>Тикер</span><input id="assetTicker" maxlength="10" placeholder="BTC" autocapitalize="characters"></label>
+        <label class="field"><span>Количество монет</span><input id="assetQty" type="number" min="0.00000001" step="any" placeholder="0.05"></label>
+        <div class="grid2">
+          <label class="field"><span>Цена покупки, $</span><input id="assetBuy" type="number" min="0" step="any" placeholder="60000"></label>
+          <label class="field"><span>Текущая цена, $</span><input id="assetCurrent" type="number" min="0" step="any" placeholder="65000"></label>
+        </div>
+        <button class="primary" style="width:100%;margin-top:8px" onclick="saveAsset()">Сохранить актив</button>
+      </div>
+      <p class="notice">Указывайте среднюю цену покупки и актуальную цену самостоятельно. Не вводите seed-фразы, пароли или ключи от кошельков.</p>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs"><div class="tabrow">
+  <button class="tab active" data-page="portfolio" onclick="showPage('portfolio')"><span class="ico">◫</span>Портфель</button>
+  <button class="tab" data-page="calculator" onclick="showPage('calculator')"><span class="ico">％</span>Калькулятор</button>
+  <button class="tab" data-page="learn" onclick="showPage('learn')"><span class="ico">▤</span>Обучение</button>
+  <button class="tab" data-page="premium" onclick="showPage('premium')"><span class="ico">♛</span>Plus</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='cryptopocket_assets_v1';
+let assets=[];
+try{assets=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){assets=[]}
+const fmt=n=>Number(n||0).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persist(){localStorage.setItem(KEY,JSON.stringify(assets));render()}
+function render(){
+ const invested=assets.reduce((s,a)=>s+a.qty*a.buy,0), value=assets.reduce((s,a)=>s+a.qty*a.current,0), profit=value-invested;
+ document.getElementById('totalValue').textContent=fmt(value)+' $';
+ document.getElementById('totalProfit').textContent=(profit>0?'+':'')+fmt(profit)+' $';
+ document.getElementById('totalProfit').className=profit>=0?'positive':'negative';
+ document.getElementById('totalPercent').textContent=invested?((profit/invested)*100).toFixed(2).replace('.',',')+'% к вложенной сумме':'Добавьте первую покупку, чтобы увидеть результат';
+ document.getElementById('totalPercent').className='sub '+(profit>=0?'positive':'negative');
+ document.getElementById('invested').textContent=fmt(invested)+' $';
+ document.getElementById('assetCount').textContent=assets.length;
+ const list=document.getElementById('assetList');
+ if(!assets.length){list.innerHTML='<div class="empty"><b>Портфель пока пуст</b>Добавьте криптовалюту и укажите цену покупки и текущую цену.</div>';return}
+ list.innerHTML=assets.map((a,i)=>{let v=a.qty*a.current,p=a.qty*(a.current-a.buy);return `<div class="asset"><div class="coin">${safe(a.ticker.slice(0,4))}</div><div class="asset-main"><div class="asset-name">${safe(a.name)} <span class="muted">${safe(a.ticker)}</span></div><div class="asset-meta">${a.qty} × ${fmt(a.current)} $</div></div><div class="asset-value">${fmt(v)} $<div class="asset-profit ${p>=0?'positive':'negative'}">${p>0?'+':''}${fmt(p)} $</div></div><button class="secondary tiny" aria-label="Удалить ${safe(a.ticker)}" onclick="removeAsset(${i})">×</button></div>`}).join('');
+}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===id));window.scrollTo(0,0)}
+function openAdd(){['assetName','assetTicker','assetQty','assetBuy','assetCurrent'].forEach(id=>document.getElementById(id).value='');showPage('add')}
+function saveAsset(){
+ const name=document.getElementById('assetName').value.trim(),ticker=document.getElementById('assetTicker').value.trim().toUpperCase();
+ const qty=Number(document.getElementById('assetQty').value),buy=Number(document.getElementById('assetBuy').value),current=Number(document.getElementById('assetCurrent').value);
+ if(!name||!ticker||!Number.isFinite(qty)||qty<=0||!Number.isFinite(buy)||buy<0||!Number.isFinite(current)||current<0){toast('Проверьте заполнение всех полей');return}
+ assets.push({name,ticker,qty,buy,current});persist();showPage('portfolio');toast('Актив добавлен в портфель');
+}
+function removeAsset(i){if(confirm('Удалить актив из портфеля?')){assets.splice(i,1);persist();toast('Актив удалён')}}
+function calculate(){
+ const q=Number(document.getElementById('calcQty').value),b=Number(document.getElementById('calcBuy').value),s=Number(document.getElementById('calcSell').value),f=Number(document.getElementById('calcFee').value||0);
+ const out=document.getElementById('calcResult'),pct=document.getElementById('calcPercent');
+ if(!(q>0&&b>=0&&s>=0&&f>=0)){out.textContent='—';out.className='';pct.textContent='Заполните поля выше';return}
+ const cost=q*b,proceeds=q*s*(1-f/100),p=proceeds-cost,pc=cost?p/cost*100:0;
+ out.textContent=(p>0?'+':'')+fmt(p)+' $';out.className=p>=0?'positive':'negative';pct.textContent=(pc>0?'+':'')+pc.toFixed(2).replace('.',',')+'% · после комиссии';
+}
+let toastTimer;function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2300)}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>
